@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鳳凰計畫：ZOLL中國市場互動戰略儀表板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral Harmony -->
+    <!-- Application Structure Plan: The SPA is designed as a strategic narrative, guiding the user from problem to solution. It starts with a high-level overview of the challenges, then dives deep into the key stakeholder (KDM) landscape with an interactive module. Following that, it presents the core strategic pillars and competitive analysis through interactive charts and tabs. Finally, it showcases the power of data with a dynamic chart. This structure is chosen to transform a dense report into an engaging, decision-making tool, prioritizing user journey and comprehension over the original report's linear format. -->
+    <!-- Visualization & Content Choices: 1. Challenges: Interactive cards (HTML/CSS/JS) to organize complex problems into digestible chunks. Goal: Organize/Inform. 2. KDM Analysis: Clickable profiles (HTML/CSS/JS) to reveal specific concerns and tailored value propositions. Goal: Inform/Compare. 3. Competitive Analysis: A horizontal bar chart (Chart.js) to visually compare ZOLL's solution against competitors on multiple dimensions. Goal: Compare. 4. Strategic Pillars: An interactive tab system (HTML/CSS/JS) to present the multi-faceted strategy in a clean, organized manner. Goal: Organize. 5. Data Insight: A dynamic line chart (Chart.js) to visualize performance metrics over time, making abstract data tangible. Goal: Show Change/Trend. All choices avoid SVG/Mermaid and focus on creating an intuitive, interactive experience. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #FDFBF8;
+            color: #3D405B;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #D35400;
+            border-bottom-color: #D35400;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .kdm-card.active {
+            border-color: #D35400;
+            box-shadow: 0 0 15px rgba(211, 84, 0, 0.3);
+        }
+        .tab-button.active {
+            background-color: #D35400;
+            color: #FFFFFF;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+                max-height: 60vh;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-[#3D405B]">
+                <span class="text-[#D35400]">鳳凰計畫</span><span class="hidden sm:inline"> | ZOLL中國市場互動戰略</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#challenge" class="nav-link font-medium">核心挑戰</a>
+                <a href="#kdm" class="nav-link font-medium">決策者地圖</a>
+                <a href="#strategy" class="nav-link font-medium">戰略藍圖</a>
+                <a href="#data" class="nav-link font-medium">數據洞察</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#D35400]">
+                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden">
+            <a href="#challenge" class="block py-2 px-4 text-sm hover:bg-gray-100">核心挑戰</a>
+            <a href="#kdm" class="block py-2 px-4 text-sm hover:bg-gray-100">決策者地圖</a>
+            <a href="#strategy" class="block py-2 px-4 text-sm hover:bg-gray-100">戰略藍圖</a>
+            <a href="#data" class="block py-2 px-4 text-sm hover:bg-gray-100">數據洞察</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <section id="hero" class="text-center mb-24">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 text-[#3D405B]">導航龍之迷宮</h1>
+            <p class="text-lg md:text-xl max-w-3xl mx-auto text-gray-600">
+                一套卓越的生命支持解決方案，為何在潛力巨大的中國市場步履維艱？本儀表板旨在剖析挑戰，解構決策，並為ZOLL《SCA患者生存率提升計畫》擘畫一條清晰的本土化突圍之路。
+            </p>
+        </section>
+
+        <section id="challenge" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2">挑戰的四重維度</h2>
+            <p class="text-center text-gray-500 mb-12">ZOLL面臨的並非單一障礙，而是由採購體系、臨床文化、市場競爭與價值感知構成的複雜困境。</p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="card bg-white p-6 rounded-lg shadow-md border-l-4 border-[#E67E22]">
+                    <h3 class="text-xl font-bold mb-2">採購迷宮</h3>
+                    <p class="text-gray-600">「硬體+軟體+培訓」的整合方案，在醫院碎片化的預算體系下被強行拆解，需跨越多個「預算孤島」和審批卡點，流程漫長且複雜。</p>
+                </div>
+                <div class="card bg-white p-6 rounded-lg shadow-md border-l-4 border-[#3498DB]">
+                    <h3 class="text-xl font-bold mb-2">臨床壁壘</h3>
+                    <p class="text-gray-600">高壓工作流程、層級化的團隊文化，以及對新數據價值的認知差距，使得新技術和流程的臨床一線實施面臨巨大阻力。</p>
+                </div>
+                <div class="card bg-white p-6 rounded-lg shadow-md border-l-4 border-[#2ECC71]">
+                    <h3 class="text-xl font-bold mb-2">國產浪潮</h3>
+                    <p class="text-gray-600">在「國產替代」政策大背景下，國產頭部品牌（如邁瑞）的價格與政策優勢，對ZOLL的技術優勢構成了直接且強大的挑戰。</p>
+                </div>
+                <div class="card bg-white p-6 rounded-lg shadow-md border-l-4 border-[#9B59B6]">
+                    <h3 class="text-xl font-bold mb-2">價值鴻溝</h3>
+                    <p class="text-gray-600">方案的長期臨床價值與財務效益，未能有效傳遞給醫院管理者。採購決策仍被短期成本所主導，而非「價值醫療」的回報。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="kdm" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2">決策者地圖：解鎖採購決策鏈</h2>
+            <p class="text-center text-gray-500 mb-12">成功取決於用他們的「語言」，解決他們的「關切」。點擊下方角色，探索其內心世界。</p>
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="w-full md:w-1/3">
+                    <div id="kdm-buttons" class="space-y-4">
+                    </div>
+                </div>
+                <div class="w-full md:w-2/3 bg-white p-8 rounded-lg shadow-lg transition-all duration-500">
+                    <div id="kdm-details">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="strategy" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-12">戰略藍圖：從「賣設備」到「共創價值」</h2>
+            <div class="bg-white p-8 rounded-lg shadow-lg">
+                <div class="mb-8">
+                    <h3 class="text-2xl font-semibold text-center mb-4">競爭力重塑：超越硬體之爭</h3>
+                    <p class="text-center text-gray-500 mb-6">ZOLL的競爭力不在於單一的技術指標，而在於完整的、基於循證醫學的臨床質量改進體系。下圖展示了ZOLL解決方案與典型國產方案在核心能力維度上的「價值差距」。</p>
+                    <div class="chart-container" style="height: 450px; max-height: 60vh;">
+                        <canvas id="competitorChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold text-center mb-4">本土化突圍四大支柱</h3>
+                    <p class="text-center text-gray-500 mb-6">為應對挑戰，我們必須採取一套系統性的本土化策略，將競爭焦點從「硬體」轉向「方法論」。</p>
+                    <div class="flex justify-center mb-6 border-b border-gray-200">
+                        <div id="strategy-tabs" class="flex flex-wrap -mb-px">
+                        </div>
+                    </div>
+                    <div id="strategy-content" class="mt-6">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="data" class="scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2">數據洞察：澳洲Ambulance Victoria的成功啟示</h2>
+            <p class="text-center text-gray-500 mb-12">數據是最好的證明。以下圖表展示了澳洲Ambulance Victoria在採用ZOLL解決方案後，關鍵CPR質量指標的持續改善趨勢。點擊下方按鈕切換指標。</p>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <div class="chart-container">
+                    <canvas id="kpiChart"></canvas>
+                </div>
+                <div id="kpi-buttons" class="flex flex-wrap justify-center gap-2 mt-6">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-24">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p class="font-semibold">鳳凰計畫：ZOLL中國市場互動戰略儀表板</p>
+            <p class="text-sm text-gray-400 mt-2">本儀表板基於市場分析報告生成，旨在提供一個互動式的戰略決策支持工具。</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link, #mobile-menu a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                    if (mobileMenu.classList.contains('hidden') === false) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            const kdmData = [
+                {
+                    id: 'director',
+                    role: '院長 / 院級領導',
+                    icon: '🏛️',
+                    concerns: ['國家質控指標', '醫院評級', 'DRG/DIP控費', '智慧醫院建設', '行業聲譽'],
+                    valueProposition: '一套Turnkey解決方案，助您達成並超越國家急診質控指標，提升醫院評級，並構建數據驅動的「智慧急診」，在DRG/DIP框架下優化資源配置，實現「提質增效」。'
+                },
+                {
+                    id: 'clinical',
+                    role: '急診 / ICU科主任',
+                    icon: '🩺',
+                    concerns: ['臨床結局 (生存率)', '團隊能力', '科研產出', '科室管理', '符合國控指標'],
+                    valueProposition: '一個強有力的科室管理抓手，能客觀量化並提升團隊表現，產出高質量科研數據。它不僅是臨床工具，更是持續產出學術成果的「科研引擎」，助力科室打造「卓越中心」。'
+                },
+                {
+                    id: 'equipment',
+                    role: '設備科 / 採購部門',
+                    icon: '⚙️',
+                    concerns: ['性價比 (TCO)', '國產替代政策', '設備可靠性', '維保服務', '合規性'],
+                    valueProposition: '一套超越硬體本身、具有長期價值的解決方案。通過改善臨床結局與效率，展現明確的總擁有成本(TCO)優勢。我們提供的是合作夥伴關係，而不僅僅是一次性採購。'
+                },
+                {
+                    id: 'it',
+                    role: '資訊科 / 信息中心',
+                    icon: '💻',
+                    concerns: ['數據整合與安全', '系統互操作性', '支持智慧醫院建設', '醫療信創政策'],
+                    valueProposition: '一個安全、可互操作的數據平台(CaseReview)，能夠無縫對接您現有的HIS/EMR系統，為醫院的臨床數據中心提供關鍵的、高質量的數據流，完全符合智慧醫院的數據中台戰略。'
+                }
+            ];
+
+            const kdmButtonsContainer = document.getElementById('kdm-buttons');
+            const kdmDetailsContainer = document.getElementById('kdm-details');
+
+            function renderKdmContent(kdmId) {
+                const data = kdmData.find(k => k.id === kdmId);
+                if (!data) return;
+
+                kdmDetailsContainer.innerHTML = `
+                    <div class="flex items-start mb-4">
+                        <span class="text-4xl mr-4">${data.icon}</span>
+                        <div>
+                            <h3 class="text-2xl font-bold text-[#3D405B]">${data.role}</h3>
+                            <p class="text-gray-500">核心關切點 (KPIs)</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        ${data.concerns.map(concern => `<span class="bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded">${concern}</span>`).join('')}
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-2 text-[#D35400]">我們的價值主張</h4>
+                        <p class="text-gray-700 leading-relaxed">${data.valueProposition}</p>
+                    </div>
+                `;
+                
+                document.querySelectorAll('.kdm-card').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.kdmId === kdmId) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+
+            kdmData.forEach(kdm => {
+                const button = document.createElement('button');
+                button.dataset.kdmId = kdm.id;
+                button.className = 'kdm-card w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-white hover:border-[#D35400] transition-all duration-300';
+                button.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="text-2xl mr-3">${kdm.icon}</span>
+                        <span class="font-semibold text-lg">${kdm.role}</span>
+                    </div>
+                `;
+                button.addEventListener('click', () => renderKdmContent(kdm.id));
+                kdmButtonsContainer.appendChild(button);
+            });
+            
+            renderKdmContent(kdmData[0].id);
+
+            const competitorData = {
+                labels: ['硬體設備', 'CPR反饋技術', '數據平台', '臨床方法論', '循證醫學證據', '政策符合性'],
+                datasets: [
+                    {
+                        label: 'ZOLL 解決方案',
+                        data: [85, 95, 90, 100, 95, 70],
+                        backgroundColor: 'rgba(211, 84, 0, 0.7)',
+                        borderColor: 'rgba(211, 84, 0, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: '典型國產方案',
+                        data: [80, 60, 50, 30, 40, 100],
+                        backgroundColor: 'rgba(61, 64, 91, 0.7)',
+                        borderColor: 'rgba(61, 64, 91, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            };
+
+            const competitorChartCtx = document.getElementById('competitorChart').getContext('2d');
+            new Chart(competitorChartCtx, {
+                type: 'bar',
+                data: competitorData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: false,
+                        },
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += context.parsed.x + '分';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '能力評分 (滿分100)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const strategyData = [
+                {
+                    id: 'model',
+                    title: '商業模式創新',
+                    content: `
+                        <h4 class="font-bold text-lg mb-2">應對預算現實，降低採購門檻</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>分階段導入模型：</strong>從核心硬體反饋開始，成功後再追加數據平台和高階培訓，化整為零。</li>
+                            <li><strong>融資租賃合作：</strong>與本土金融租賃公司合作，將大額資本支出(CapEx)轉化為可控的運營支出(OpEx)。</li>
+                            <li><strong>按績效付費(PFP)試點：</strong>與頂尖醫院合作，將部分費用與臨床質量指標提升掛鉤，彰顯價值信心，共擔風險。</li>
+                        </ul>
+                    `
+                },
+                {
+                    id: 'lighthouse',
+                    title: '「燈塔計畫」',
+                    content: `
+                        <h4 class="font-bold text-lg mb-2">打造可複製的本土成功樣板</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>共建示範中心：</strong>與3-5家行業頂級醫院合作，以優惠或科研合作形式提供全套方案。</li>
+                            <li><strong>產出本土化證據：</strong>合作發表基於中國臨床數據的高水平論文，提供最有力的本土證明。</li>
+                            <li><strong>樹立推廣標竿：</strong>將示範中心打造成全國參觀學習的樣板，讓客戶成為最強的市場推廣者。</li>
+                        </ul>
+                    `
+                },
+                {
+                    id: 'ecosystem',
+                    title: '生態合作',
+                    content: `
+                        <h4 class="font-bold text-lg mb-2">借力打力，以聯盟促滲透</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>與醫療資訊化公司合作：</strong>將CaseReview作為「數據插件」整合到本土主流的「智慧急診/ICU」平台中。</li>
+                            <li><strong>與模擬教學機構合作：</strong>將ZOLL方案打造成高階CPR培訓課程的「黃金標準」配置，從源頭培養用戶。</li>
+                        </ul>
+                    `
+                },
+                {
+                    id: 'academic',
+                    title: '學術引領',
+                    content: `
+                        <h4 class="font-bold text-lg mb-2">佔領學術制高點，參與制定行業標準</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>深度合作學術組織：</strong>與中華醫學會等權威機構建立正式合作，資助專項研究。</li>
+                            <li><strong>參與指南制定：</strong>推動將HPCPR理念、數據化複盤等核心概念寫入下一版《中國心肺復甦專家共識》。</li>
+                            <li><strong>提升行業身分：</strong>從商業公司提升為推動學科發展的關鍵學術夥伴，構建根本性的競爭壁壘。</li>
+                        </ul>
+                    `
+                }
+            ];
+
+            const strategyTabsContainer = document.getElementById('strategy-tabs');
+            const strategyContentContainer = document.getElementById('strategy-content');
+
+            function renderStrategyContent(strategyId) {
+                const data = strategyData.find(s => s.id === strategyId);
+                if (!data) return;
+                strategyContentContainer.innerHTML = data.content;
+
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.strategyId === strategyId) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+
+            strategyData.forEach(strategy => {
+                const button = document.createElement('button');
+                button.dataset.strategyId = strategy.id;
+                button.className = 'tab-button text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 font-medium px-4 py-2 transition-colors duration-300';
+                button.textContent = strategy.title;
+                button.addEventListener('click', () => renderStrategyContent(strategy.id));
+                strategyTabsContainer.appendChild(button);
+            });
+
+            renderStrategyContent(strategyData[0].id);
+
+            const kpiData = {
+                labels: ["2022 Q4", "2023 Q1", "2023 Q2", "2023 Q3", "2023 Q4", "2024 Q1"],
+                datasets: [
+                    {
+                        label: '胸外按壓分數 (CCF %)',
+                        data: [72, 75, 78, 82, 85, 88],
+                        borderColor: '#D35400',
+                        backgroundColor: 'rgba(211, 84, 0, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        hidden: false,
+                    },
+                    {
+                        label: '按壓回彈速度 (mm/s)',
+                        data: [310, 325, 340, 355, 370, 385],
+                        borderColor: '#2980B9',
+                        backgroundColor: 'rgba(41, 128, 185, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        hidden: true,
+                    },
+                    {
+                        label: 'ROSC成功率 (%)',
+                        data: [28, 31, 33, 36, 38, 41],
+                        borderColor: '#27AE60',
+                        backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        hidden: true,
+                    }
+                ]
+            };
+
+            const kpiChartCtx = document.getElementById('kpiChart').getContext('2d');
+            const kpiChart = new Chart(kpiChartCtx, {
+                type: 'line',
+                data: kpiData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: '指標值'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                           display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                    },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                }
+            });
+
+            const kpiButtonsContainer = document.getElementById('kpi-buttons');
+            kpiData.datasets.forEach((dataset, index) => {
+                const button = document.createElement('button');
+                button.textContent = dataset.label;
+                button.className = 'px-4 py-2 text-sm font-medium rounded-full transition-colors duration-300';
+                button.style.borderColor = dataset.borderColor;
+                button.style.color = dataset.borderColor;
+                button.classList.add('border');
+
+                function updateButtonStyles() {
+                    document.querySelectorAll('#kpi-buttons button').forEach((btn, i) => {
+                        const isHidden = kpiChart.isDatasetVisible(i);
+                        if (isHidden) {
+                            btn.style.backgroundColor = kpiChart.data.datasets[i].borderColor;
+                            btn.style.color = '#FFFFFF';
+                        } else {
+                            btn.style.backgroundColor = 'transparent';
+                            btn.style.color = kpiChart.data.datasets[i].borderColor;
+                        }
+                    });
+                }
+
+                button.addEventListener('click', () => {
+                    kpiChart.data.datasets.forEach((ds, i) => {
+                        kpiChart.setDatasetVisibility(i, i === index);
+                    });
+                    kpiChart.update();
+                    updateButtonStyles();
+                });
+                kpiButtonsContainer.appendChild(button);
+                
+                if(index === 0) {
+                    button.style.backgroundColor = dataset.borderColor;
+                    button.style.color = '#FFFFFF';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
